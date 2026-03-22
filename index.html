@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAIMAKERS OS — Dashboard</title>
+<style>
+  :root {
+    --midnight: #0A1628;
+    --teal: #1A3A52;
+    --orange: #FF6635;
+    --cream: #F8F5F0;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(255,255,255,0.08);
+    --font: 'Inter', -apple-system, sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: linear-gradient(135deg, var(--midnight) 0%, var(--teal) 100%);
+    color: #fff;
+    font-family: var(--font);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header .subtitle {
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 16px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { font-size: 14px; color: rgba(255,255,255,0.7); }
+  .stat-value { font-size: 14px; font-weight: 600; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+  .badge-orange { background: rgba(255,102,53,0.15); color: var(--orange); }
+  .big-number {
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--orange);
+    line-height: 1;
+  }
+  .big-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 4px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    text-align: center;
+  }
+  .insight-box {
+    background: rgba(255,102,53,0.08);
+    border: 1px solid rgba(255,102,53,0.2);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .skill-tag {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.6);
+  }
+  .skill-tag.active { background: rgba(34,197,94,0.12); color: var(--green); }
+  .skill-tag.unused { background: rgba(234,179,8,0.12); color: var(--yellow); }
+  .skill-tag.dead { background: rgba(239,68,68,0.12); color: var(--red); }
+  .memory-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .memory-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 32px 0 16px;
+    color: rgba(255,255,255,0.8);
+  }
+  .cron-table { width: 100%; }
+  .cron-table td { padding: 6px 0; font-size: 13px; }
+  .cron-table td:first-child { color: rgba(255,255,255,0.5); width: 100px; }
+  .updated {
+    text-align: center;
+    color: rgba(255,255,255,0.3);
+    font-size: 12px;
+    margin-top: 32px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>WAIMAKERS OS</h1>
+    <div class="subtitle">Tools · Skills · Memory — Infrastructure Dashboard</div>
+  </div>
+</div>
+
+<!-- Top stats -->
+<div class="grid">
+  <div class="card">
+    <h2>Tools (MCP Servers)</h2>
+    <div id="tools-status">
+      <div class="stat-row">
+        <span class="stat-label">notion</span>
+        <span class="badge badge-green" id="tool-notion">● OK</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">ask-maia</span>
+        <span class="badge badge-green" id="tool-maia">● OK</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">outlook</span>
+        <span class="badge badge-green" id="tool-outlook">● OK</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">playwright</span>
+        <span class="badge badge-green" id="tool-playwright">● OK</span>
+      </div>
+    </div>
+    <div style="margin-top:12px; font-size:12px; color:rgba(255,255,255,0.4)">
+      Health check: every hour at :30
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Skills Overview</h2>
+    <div class="stats-grid">
+      <div>
+        <div class="big-number">34</div>
+        <div class="big-label">Total</div>
+      </div>
+      <div>
+        <div class="big-number" style="color:var(--green)">13</div>
+        <div class="big-label">Active</div>
+      </div>
+      <div>
+        <div class="big-number" style="color:var(--yellow)">5</div>
+        <div class="big-label">Review</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="stat-row">
+        <span class="stat-label">Shareable as-is</span>
+        <span class="stat-value">13</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Adaptable (need voice swap)</span>
+        <span class="stat-value">8</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Legacy / dead weight</span>
+        <span class="stat-value">~36KB</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Memory</h2>
+    <div class="stat-row">
+      <span class="stat-label">MEMORY.md (index)</span>
+      <span class="stat-value" id="mem-index">2.4 KB</span>
+    </div>
+    <div class="memory-bar">
+      <div class="memory-fill" style="width:13%; background:var(--green)"></div>
+    </div>
+    <div style="font-size:11px; color:rgba(255,255,255,0.4)">Was 23KB, now 2.4KB (90% reduction)</div>
+    <div class="stat-row" style="margin-top:8px">
+      <span class="stat-label">Shared (team-wide)</span>
+      <span class="stat-value">8.3 KB / 4 files</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Private (agent-only)</span>
+      <span class="stat-value">5.0 KB / 3 files</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Daily notes + other</span>
+      <span class="stat-value">~160 KB / 28 files</span>
+    </div>
+  </div>
+</div>
+
+<!-- Active Skills -->
+<div class="section-title">Skills Map</div>
+<div class="card">
+  <h2>Active (daily use)</h2>
+  <div class="skill-list">
+    <span class="skill-tag active">briefings</span>
+    <span class="skill-tag active">meeting-prep</span>
+    <span class="skill-tag active">email</span>
+    <span class="skill-tag active">email-triage</span>
+    <span class="skill-tag active">notion-tasks</span>
+    <span class="skill-tag active">suggestion-review</span>
+    <span class="skill-tag active">self-reflection</span>
+    <span class="skill-tag active">model-switch</span>
+    <span class="skill-tag active">ask-maia</span>
+    <span class="skill-tag active">outlook</span>
+    <span class="skill-tag active">github</span>
+    <span class="skill-tag active">pipedrive-intel</span>
+    <span class="skill-tag active">pipedrive-nav</span>
+  </div>
+  <h2 style="margin-top:16px">Occasional</h2>
+  <div class="skill-list">
+    <span class="skill-tag unused">weekly-review</span>
+    <span class="skill-tag unused">action-tracking</span>
+    <span class="skill-tag unused">calendar-opt</span>
+    <span class="skill-tag unused">challenge</span>
+    <span class="skill-tag unused">energy</span>
+    <span class="skill-tag unused">relationship-health</span>
+    <span class="skill-tag unused">email-commitments</span>
+    <span class="skill-tag unused">crm-enrichment</span>
+    <span class="skill-tag unused">deal-classifier</span>
+    <span class="skill-tag unused">sales-manager</span>
+    <span class="skill-tag unused">staffing-reader</span>
+  </div>
+  <h2 style="margin-top:16px">Needs Review</h2>
+  <div class="skill-list">
+    <span class="skill-tag dead">council</span>
+    <span class="skill-tag dead">elevenlabs-phone</span>
+    <span class="skill-tag dead">proposal-gen (legacy)</span>
+    <span class="skill-tag dead">stakeholder-mapper</span>
+    <span class="skill-tag dead">stakeholder-intel (overlap)</span>
+  </div>
+</div>
+
+<!-- Automation -->
+<div class="section-title">Automation</div>
+<div class="grid">
+  <div class="card">
+    <h2>Cronjobs Active</h2>
+    <table class="cron-table">
+      <tr><td>:00 h</td><td>Intelligence Scanner — web + ClawHub search, 1 insight/hour</td></tr>
+      <tr><td>:30 h</td><td>Tool Health — MCP server ping, alert on failure</td></tr>
+      <tr><td>20:00</td><td>Autoresearch — nightly self-improvement (13 dimensions, 80 experiments)</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Latest Intelligence</h2>
+    <div class="insight-box" id="latest-insight">
+      <strong>memory-qdrant</strong> — Vector-based semantic memory on ClawHub. Would upgrade flat MEMORY.md to searchable embeddings as memory grows.
+    </div>
+    <div style="font-size:11px; color:rgba(255,255,255,0.4); margin-top:8px">
+      Updates hourly · Full log: intelligence/logs/scan_*.md
+    </div>
+  </div>
+</div>
+
+<!-- Three Pillars Progress -->
+<div class="section-title">Three Pillars — Progress</div>
+<div class="grid">
+  <div class="card" style="border-left: 3px solid var(--green)">
+    <h2>Tools</h2>
+    <div class="stat-row"><span class="stat-label">MCP servers healthy</span><span class="badge badge-green">4/4</span></div>
+    <div class="stat-row"><span class="stat-label">Total tools available</span><span class="stat-value">111</span></div>
+    <div class="stat-row"><span class="stat-label">Health monitoring</span><span class="badge badge-green">Active</span></div>
+    <div class="stat-row"><span class="stat-label">Missing: Slack files:write</span><span class="badge badge-yellow">Pending Wouter</span></div>
+  </div>
+  <div class="card" style="border-left: 3px solid var(--orange)">
+    <h2>Skills</h2>
+    <div class="stat-row"><span class="stat-label">Audit complete</span><span class="badge badge-green">Done</span></div>
+    <div class="stat-row"><span class="stat-label">Quality validation</span><span class="badge badge-yellow">Next</span></div>
+    <div class="stat-row"><span class="stat-label">Legacy cleanup</span><span class="badge badge-yellow">Pending</span></div>
+    <div class="stat-row"><span class="stat-label">Missing skills identified</span><span class="stat-value">3</span></div>
+  </div>
+  <div class="card" style="border-left: 3px solid var(--orange)">
+    <h2>Memory</h2>
+    <div class="stat-row"><span class="stat-label">Restructured</span><span class="badge badge-green">Done</span></div>
+    <div class="stat-row"><span class="stat-label">Shared layer</span><span class="badge badge-green">4 files</span></div>
+    <div class="stat-row"><span class="stat-label">Cross-agent access</span><span class="badge badge-yellow">Not yet</span></div>
+    <div class="stat-row"><span class="stat-label">Vector memory upgrade</span><span class="badge badge-yellow">Research</span></div>
+  </div>
+</div>
+
+<div class="updated" id="timestamp">Last updated: loading...</div>
+
+<script>
+  document.getElementById('timestamp').textContent = 
+    'Last updated: ' + new Date().toLocaleString('nl-NL', {timeZone: 'Europe/Amsterdam'});
+</script>
+</body>
+</html>
